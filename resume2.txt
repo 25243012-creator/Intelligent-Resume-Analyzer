@@ -1,0 +1,14 @@
+John Kumar
+
+Education:
+B.Tech Computer Science
+
+Skills:
+Python
+SQL
+Excel
+Communication
+Teamwork
+
+Experience:
+Data analysis project using Python and SQL.

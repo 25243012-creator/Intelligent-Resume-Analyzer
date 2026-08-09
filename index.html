@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+Intelligent Resume Analyzer
+</title>
+
+
+<style>
+
+* {
+
+    box-sizing: border-box;
+
+    margin: 0;
+
+    padding: 0;
+
+    font-family: Arial, sans-serif;
+
+}
+
+
+body {
+
+    background: #f4f6f9;
+
+    color: #222;
+
+}
+
+
+.header {
+
+    background: #1f2937;
+
+    color: white;
+
+    padding: 28px;
+
+    text-align: center;
+
+}
+
+
+.header h1 {
+
+    font-size: 30px;
+
+    margin-bottom: 8px;
+
+}
+
+
+.header p {
+
+    color: #d1d5db;
+
+}
+
+
+.container {
+
+    width: 90%;
+
+    max-width: 1100px;
+
+    margin: 30px auto;
+
+}
+
+
+.card {
+
+    background: white;
+
+    padding: 25px;
+
+    margin-bottom: 25px;
+
+    border-radius: 12px;
+
+    box-shadow:
+        0 3px 12px
+        rgba(0,0,0,0.08);
+
+}
+
+
+.card h2 {
+
+    margin-bottom: 15px;
+
+    color: #1f2937;
+
+}
+
+
+textarea {
+
+    width: 100%;
+
+    min-height: 220px;
+
+    padding: 15px;
+
+    border:
+        1px solid #d1d5db;
+
+    border-radius: 8px;
+
+    resize: vertical;
+
+    font-size: 15px;
+
+}
+
+
+input[type="file"] {
+
+    margin-top: 10px;
+
+    padding: 10px;
+
+}
+
+
+.analyze-btn {
+
+    width: 100%;
+
+    margin-top: 20px;
+
+    padding: 14px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #2563eb;
+
+    color: white;
+
+    font-size: 17px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+}
+
+
+.analyze-btn:hover {
+
+    background: #1d4ed8;
+
+}
+
+
+.loading {
+
+    text-align: center;
+
+    padding: 25px;
+
+    font-size: 18px;
+
+}
+
+
+.hidden {
+
+    display: none;
+
+}
+
+
+/* Ranking */
+
+.ranking-table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    margin-top: 20px;
+
+}
+
+
+.ranking-table th {
+
+    background: #1f2937;
+
+    color: white;
+
+    padding: 14px;
+
+    text-align: left;
+
+}
+
+
+.ranking-table td {
+
+    padding: 14px;
+
+    border-bottom:
+        1px solid #ddd;
+
+}
+
+
+.ranking-table tr:hover {
+
+    background: #f3f4f6;
+
+}
+
+
+.rank {
+
+    font-weight: bold;
+
+    font-size: 18px;
+
+}
+
+
+.score {
+
+    font-weight: bold;
+
+    color: #2563eb;
+
+}
+
+
+/* Candidate result */
+
+.candidate {
+
+    margin-top: 25px;
+
+    padding: 20px;
+
+    border:
+        1px solid #ddd;
+
+    border-radius: 10px;
+
+}
+
+
+.candidate h3 {
+
+    margin-bottom: 15px;
+
+}
+
+
+.score-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        1fr 1fr 1fr;
+
+    gap: 15px;
+
+    margin-bottom: 20px;
+
+}
+
+
+.score-card {
+
+    background: #f8fafc;
+
+    padding: 18px;
+
+    text-align: center;
+
+    border-radius: 10px;
+
+}
+
+
+.score-card h4 {
+
+    margin-bottom: 8px;
+
+}
+
+
+.big-score {
+
+    font-size: 28px;
+
+    font-weight: bold;
+
+    color: #2563eb;
+
+}
+
+
+.skills-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap: 15px;
+
+}
+
+
+.skill-box {
+
+    padding: 18px;
+
+    border-radius: 10px;
+
+}
+
+
+.matched {
+
+    background: #ecfdf5;
+
+    border:
+        1px solid #bbf7d0;
+
+}
+
+
+.missing {
+
+    background: #fff7ed;
+
+    border:
+        1px solid #fed7aa;
+
+}
+
+
+.skill-box h4 {
+
+    margin-bottom: 10px;
+
+}
+
+
+.skill {
+
+    display: inline-block;
+
+    padding: 6px 10px;
+
+    margin: 4px;
+
+    border-radius: 15px;
+
+    font-size: 13px;
+
+}
+
+
+.matched .skill {
+
+    background: #bbf7d0;
+
+}
+
+
+.missing .skill {
+
+    background: #fed7aa;
+
+}
+
+
+.recommendation {
+
+    margin-top: 15px;
+
+    padding: 15px;
+
+    background: #eff6ff;
+
+    border-left:
+        5px solid #2563eb;
+
+    border-radius: 5px;
+
+}
+
+
+@media(max-width:700px) {
+
+    .score-grid,
+    .skills-grid {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="header">
+
+<h1>
+Intelligent Resume Analyzer
+</h1>
+
+<p>
+Smart Resume Screening and Candidate Ranking System
+</p>
+
+</div>
+
+
+<div class="container">
+
+
+<!-- JOB DESCRIPTION -->
+
+<div class="card">
+
+<h2>
+📋 Job Description
+</h2>
+
+<textarea
+id="jobDescription"
+placeholder="Paste the Job Description here..."
+></textarea>
+
+</div>
+
+
+<!-- RESUME UPLOAD -->
+
+<div class="card">
+
+<h2>
+📄 Upload Resumes
+</h2>
+
+<p>
+Select one or more TXT resume files.
+</p>
+
+<input
+type="file"
+id="resumeFiles"
+accept=".txt"
+multiple
+>
+
+
+<button
+class="analyze-btn"
+onclick="analyzeResumes()"
+>
+
+Analyze Resumes
+
+</button>
+
+</div>
+
+
+<!-- LOADING -->
+
+<div
+id="loading"
+class="card loading hidden"
+>
+
+Analyzing resumes... Please wait.
+
+</div>
+
+
+<!-- RANKING -->
+
+<div
+id="rankingSection"
+class="card hidden"
+>
+
+<h2>
+🏆 Candidate Ranking
+</h2>
+
+<table class="ranking-table">
+
+<thead>
+
+<tr>
+
+<th>
+Rank
+</th>
+
+<th>
+Candidate
+</th>
+
+<th>
+Match Score
+</th>
+
+</tr>
+
+</thead>
+
+
+<tbody
+id="rankingBody"
+>
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- DETAILED RESULTS -->
+
+<div
+id="resultsSection"
+class="card hidden"
+>
+
+<h2>
+📊 Detailed Analysis
+</h2>
+
+<div id="candidateResults">
+</div>
+
+</div>
+
+
+</div>
+
+
+<script>
+
+
+async function analyzeResumes() {
+
+
+    const jobDescription =
+        document
+        .getElementById(
+            "jobDescription"
+        )
+        .value;
+
+
+    const files =
+        document
+        .getElementById(
+            "resumeFiles"
+        )
+        .files;
+
+
+    if (
+        jobDescription.trim()
+        === ""
+    ) {
+
+        alert(
+            "Please enter the Job Description."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        files.length === 0
+    ) {
+
+        alert(
+            "Please select at least one resume."
+        );
+
+        return;
+
+    }
+
+
+    document
+    .getElementById(
+        "loading"
+    )
+    .classList
+    .remove("hidden");
+
+
+    document
+    .getElementById(
+        "rankingSection"
+    )
+    .classList
+    .add("hidden");
+
+
+    document
+    .getElementById(
+        "resultsSection"
+    )
+    .classList
+    .add("hidden");
+
+
+    try {
+
+
+        const resumes = [];
+
+
+        for (
+            const file
+            of files
+        ) {
+
+
+            const text =
+                await file.text();
+
+
+            resumes.push({
+
+                filename:
+                    file.name,
+
+                text:
+                    text
+
+            });
+
+        }
+
+
+        const response =
+            await fetch(
+                "/analyze",
+                {
+
+                    method:
+                        "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            job_description:
+                                jobDescription,
+
+                            resumes:
+                                resumes
+
+                        })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            data.error
+        ) {
+
+            throw new Error(
+                data.error
+            );
+
+        }
+
+
+        displayRanking(
+            data.results
+        );
+
+
+        displayDetailedResults(
+            data.results
+        );
+
+
+    }
+
+    catch(error) {
+
+
+        alert(
+            "Unable to analyze resumes: "
+            + error.message
+        );
+
+
+    }
+
+
+    document
+    .getElementById(
+        "loading"
+    )
+    .classList
+    .add("hidden");
+
+}
+
+
+function displayRanking(
+    results
+) {
+
+
+    const rankingBody =
+        document
+        .getElementById(
+            "rankingBody"
+        );
+
+
+    rankingBody.innerHTML =
+        "";
+
+
+    results.forEach(
+        function(result)
+        {
+
+
+            let medal = "";
+
+
+            if (
+                result.rank
+                === 1
+            ) {
+
+                medal = "🥇";
+
+            }
+
+            else if (
+                result.rank
+                === 2
+            ) {
+
+                medal = "🥈";
+
+            }
+
+            else if (
+                result.rank
+                === 3
+            ) {
+
+                medal = "🥉";
+
+            }
+
+
+            const row =
+                document.createElement(
+                    "tr"
+                );
+
+
+            row.innerHTML = `
+
+                <td class="rank">
+                    ${medal}
+                    ${result.rank}
+                </td>
+
+                <td>
+                    ${result.filename}
+                </td>
+
+                <td class="score">
+                    ${result.overall_score}%
+                </td>
+
+            `;
+
+
+            rankingBody.appendChild(
+                row
+            );
+
+        }
+    );
+
+
+    document
+    .getElementById(
+        "rankingSection"
+    )
+    .classList
+    .remove("hidden");
+
+}
+
+
+function displayDetailedResults(
+    results
+) {
+
+
+    const container =
+        document
+        .getElementById(
+            "candidateResults"
+        );
+
+
+    container.innerHTML =
+        "";
+
+
+    results.forEach(
+        function(result)
+        {
+
+
+            const candidate =
+                document.createElement(
+                    "div"
+                );
+
+
+            candidate.className =
+                "candidate";
+
+
+            let recommendation;
+
+
+            if (
+                result.overall_score
+                >= 80
+            ) {
+
+                recommendation =
+                    "Strong Match – The candidate meets most of the required job requirements.";
+
+            }
+
+            else if (
+                result.overall_score
+                >= 60
+            ) {
+
+                recommendation =
+                    "Good Match – The candidate meets several important requirements but has some skill gaps.";
+
+            }
+
+            else if (
+                result.overall_score
+                >= 40
+            ) {
+
+                recommendation =
+                    "Moderate Match – The candidate may require additional skills or training.";
+
+            }
+
+            else {
+
+                recommendation =
+                    "Low Match – The candidate does not meet many of the required requirements.";
+
+            }
+
+
+            const matchedSkills = [
+
+                ...result.matched_technical,
+
+                ...result.matched_soft
+
+            ];
+
+
+            const missingSkills = [
+
+                ...result.missing_technical,
+
+                ...result.missing_soft
+
+            ];
+
+
+            let matchedHTML = "";
+
+
+            if (
+                matchedSkills.length
+                === 0
+            ) {
+
+                matchedHTML =
+                    "<p>No matching skills.</p>";
+
+            }
+
+            else {
+
+                matchedSkills.forEach(
+                    function(skill)
+                    {
+
+                        matchedHTML +=
+                            `<span class="skill">${skill}</span>`;
+
+                    }
+                );
+
+            }
+
+
+            let missingHTML = "";
+
+
+            if (
+                missingSkills.length
+                === 0
+            ) {
+
+                missingHTML =
+                    "<p>No missing skills.</p>";
+
+            }
+
+            else {
+
+                missingSkills.forEach(
+                    function(skill)
+                    {
+
+                        missingHTML +=
+                            `<span class="skill">${skill}</span>`;
+
+                    }
+                );
+
+            }
+
+
+            candidate.innerHTML = `
+
+                <h3>
+                    ${result.rank}.
+                    ${result.filename}
+                </h3>
+
+
+                <div class="score-grid">
+
+
+                    <div class="score-card">
+
+                        <h4>
+                            Overall Match
+                        </h4>
+
+                        <div class="big-score">
+
+                            ${result.overall_score}%
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="score-card">
+
+                        <h4>
+                            Technical Skills
+                        </h4>
+
+                        <div class="big-score">
+
+                            ${result.technical_score}%
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="score-card">
+
+                        <h4>
+                            Soft Skills
+                        </h4>
+
+                        <div class="big-score">
+
+                            ${result.soft_score}%
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="skills-grid">
+
+
+                    <div
+                        class="skill-box matched"
+                    >
+
+                        <h4>
+                            ✅ Matched Skills
+                        </h4>
+
+                        ${matchedHTML}
+
+                    </div>
+
+
+                    <div
+                        class="skill-box missing"
+                    >
+
+                        <h4>
+                            ❌ Missing Skills
+                        </h4>
+
+                        ${missingHTML}
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="recommendation">
+
+                    <strong>
+                        🎯 Recommendation
+                    </strong>
+
+                    <p>
+                        ${recommendation}
+                    </p>
+
+                </div>
+
+            `;
+
+
+            container.appendChild(
+                candidate
+            );
+
+        }
+    );
+
+
+    document
+    .getElementById(
+        "resultsSection"
+    )
+    .classList
+    .remove("hidden");
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
