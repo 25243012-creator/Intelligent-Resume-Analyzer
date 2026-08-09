@@ -5,13 +5,20 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler
 from analyzer import analyze_resume
 
 
-# Make sure the server runs from the project folder
+# ===================================
+# MAKE SURE SERVER RUNS FROM PROJECT FOLDER
+# ===================================
+
 os.chdir(
     os.path.dirname(
         os.path.abspath(__file__)
     )
 )
 
+
+# ===================================
+# RESUME ANALYZER SERVER
+# ===================================
 
 class ResumeAnalyzerServer(SimpleHTTPRequestHandler):
 
@@ -61,7 +68,10 @@ class ResumeAnalyzerServer(SimpleHTTPRequestHandler):
 
             results = []
 
-            # Analyze each resume
+            # ===================================
+            # ANALYZE EACH RESUME
+            # ===================================
+
             for resume_data in resumes:
 
                 filename = resume_data.get(
@@ -91,7 +101,10 @@ class ResumeAnalyzerServer(SimpleHTTPRequestHandler):
                 # Add result to list
                 results.append(result)
 
-            # Sort resumes by overall score
+            # ===================================
+            # SORT BY OVERALL SCORE
+            # ===================================
+
             results.sort(
                 key=lambda x: x.get(
                     "overall_score",
@@ -100,7 +113,10 @@ class ResumeAnalyzerServer(SimpleHTTPRequestHandler):
                 reverse=True
             )
 
-            # Add ranking
+            # ===================================
+            # ADD RANKING
+            # ===================================
+
             for index, result in enumerate(
                 results,
                 start=1
@@ -108,7 +124,10 @@ class ResumeAnalyzerServer(SimpleHTTPRequestHandler):
 
                 result["rank"] = index
 
-            # Prepare response
+            # ===================================
+            # PREPARE RESPONSE
+            # ===================================
+
             response = json.dumps(
                 {
                     "results": results
@@ -119,7 +138,10 @@ class ResumeAnalyzerServer(SimpleHTTPRequestHandler):
                 "utf-8"
             )
 
-            # Send successful response
+            # ===================================
+            # SEND SUCCESSFUL RESPONSE
+            # ===================================
+
             self.send_response(200)
 
             self.send_header(
@@ -149,7 +171,10 @@ class ResumeAnalyzerServer(SimpleHTTPRequestHandler):
                 error
             )
 
-            # Create error response
+            # ===================================
+            # ERROR RESPONSE
+            # ===================================
+
             response = json.dumps(
                 {
                     "error": str(error)
@@ -183,22 +208,42 @@ class ResumeAnalyzerServer(SimpleHTTPRequestHandler):
 # START SERVER
 # ===================================
 
+# Render provides the PORT environment variable.
+# If running locally, it uses port 8001.
+
+port = int(
+    os.environ.get(
+        "PORT",
+        8001
+    )
+)
+
+
+# 0.0.0.0 allows the server to accept
+# connections from outside localhost.
+
 server = HTTPServer(
     (
-        "localhost",
-        8001
+        "0.0.0.0",
+        port
     ),
     ResumeAnalyzerServer
 )
 
 
+# ===================================
+# SERVER INFORMATION
+# ===================================
+
 print("===================================")
 print("     INTELLIGENT RESUME ANALYZER")
 print("===================================")
-print("Server running at:")
-print("http://localhost:8001/web/")
+print("Server running on port:", port)
 print("===================================")
 
 
-# Keep server running
+# ===================================
+# KEEP SERVER RUNNING
+# ===================================
+
 server.serve_forever()
