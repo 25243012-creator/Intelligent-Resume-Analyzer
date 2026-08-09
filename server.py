@@ -1,11 +1,7 @@
 import os
 import json
 
-from http.server import (
-    HTTPServer,
-    SimpleHTTPRequestHandler
-)
-
+from http.server import HTTPServer, SimpleHTTPRequestHandler
 from analyzer import analyze_resume
 
 
@@ -17,13 +13,11 @@ os.chdir(
 )
 
 
-class ResumeAnalyzerServer(
-    SimpleHTTPRequestHandler
-):
-
+class ResumeAnalyzerServer(SimpleHTTPRequestHandler):
 
     def do_POST(self):
 
+        # Only allow /analyze
         if self.path != "/analyze":
 
             self.send_error(
@@ -33,10 +27,9 @@ class ResumeAnalyzerServer(
 
             return
 
-
         try:
 
-            # Read incoming data
+            # Get content length
             content_length = int(
                 self.headers.get(
                     "Content-Length",
@@ -44,85 +37,68 @@ class ResumeAnalyzerServer(
                 )
             )
 
-
+            # Read request data
             data = self.rfile.read(
                 content_length
             )
 
-
-            # Convert JSON to Python dictionary
+            # Convert JSON data to Python dictionary
             request_data = json.loads(
                 data.decode("utf-8")
             )
 
-
-            job_description = (
-                request_data
-                .get(
-                    "job_description",
-                    ""
-                )
+            # Get job description
+            job_description = request_data.get(
+                "job_description",
+                ""
             )
 
-
-            resumes = (
-                request_data
-                .get(
-                    "resumes",
-                    []
-                )
+            # Get uploaded resumes
+            resumes = request_data.get(
+                "resumes",
+                []
             )
-
 
             results = []
 
-
-            # Analyze every resume
+            # Analyze each resume
             for resume_data in resumes:
 
-                filename = (
-                    resume_data
-                    .get(
-                        "filename",
-                        "Unknown"
-                    )
+                filename = resume_data.get(
+                    "filename",
+                    "Unknown"
                 )
 
-
-                resume_text = (
-                    resume_data
-                    .get(
-                        "text",
-                        ""
-                    )
+                resume_text = resume_data.get(
+                    "text",
+                    ""
                 )
-
 
                 print(
                     "Analyzing:",
                     filename
                 )
 
-
+                # Analyze resume
                 result = analyze_resume(
                     job_description,
                     resume_text
                 )
 
-
+                # Add filename
                 result["filename"] = filename
 
-
+                # Add result to list
                 results.append(result)
 
-
-            # Sort candidates by score
+            # Sort resumes by overall score
             results.sort(
-                key=lambda x:
-                x["overall_score"],
+                key=lambda x: x.get(
+                    "overall_score",
+                    0
+                ),
                 reverse=True
             )
-
 
             # Add ranking
             for index, result in enumerate(
@@ -132,49 +108,39 @@ class ResumeAnalyzerServer(
 
                 result["rank"] = index
 
-
+            # Prepare response
             response = json.dumps(
                 {
                     "results": results
                 }
             )
 
+            response_bytes = response.encode(
+                "utf-8"
+            )
 
+            # Send successful response
             self.send_response(200)
-
 
             self.send_header(
                 "Content-Type",
                 "application/json"
             )
 
-
             self.send_header(
                 "Content-Length",
-                str(
-                    len(
-                        response.encode(
-                            "utf-8"
-                        )
-                    )
-                )
+                str(len(response_bytes))
             )
-
 
             self.end_headers()
 
-
             self.wfile.write(
-                response.encode(
-                    "utf-8"
-                )
+                response_bytes
             )
-
 
             print(
                 "Analysis completed!"
             )
-
 
         except Exception as error:
 
@@ -183,35 +149,39 @@ class ResumeAnalyzerServer(
                 error
             )
 
-
+            # Create error response
             response = json.dumps(
                 {
-                    "error":
-                    str(error)
+                    "error": str(error)
                 }
             )
 
+            response_bytes = response.encode(
+                "utf-8"
+            )
 
             self.send_response(500)
-
 
             self.send_header(
                 "Content-Type",
                 "application/json"
             )
 
+            self.send_header(
+                "Content-Length",
+                str(len(response_bytes))
+            )
 
             self.end_headers()
 
-
             self.wfile.write(
-                response.encode(
-                    "utf-8"
-                )
+                response_bytes
             )
 
 
-# Start server
+# ===================================
+# START SERVER
+# ===================================
 
 server = HTTPServer(
     (
@@ -222,25 +192,13 @@ server = HTTPServer(
 )
 
 
-print(
-    "==================================="
-)
-
-print(
-    "INTELLIGENT RESUME ANALYZER"
-)
-
-print(
-    "Server running at:"
-)
-
-print(
-    "http://localhost:8001/web/"
-)
-
-print(
-    "==================================="
-)
+print("===================================")
+print("     INTELLIGENT RESUME ANALYZER")
+print("===================================")
+print("Server running at:")
+print("http://localhost:8001/web/")
+print("===================================")
 
 
+# Keep server running
 server.serve_forever()
